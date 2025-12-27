@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"net/http"
 	"os"
 	"os/signal"
 
@@ -11,19 +10,12 @@ import (
 )
 
 func main() {
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
-	defer cancel()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, os.Kill)
+	defer stop()
 
-	opts := []bot.Option{
-		bot.WithDefaultHandler(handler),
-		bot.WithWebhookSecretToken(os.Getenv("TOKEN")),
-	}
+	b, _ := bot.New(os.Getenv("TOKEN"), bot.WithDefaultHandler(handler))
 
-	b, _ := bot.New(os.Getenv("TOKEN"), opts...)
-
-	go b.StartWebhook(ctx)
-
-	http.ListenAndServe(":2000", b.WebhookHandler())
+	b.Start(ctx)
 }
 
 func handler(ctx context.Context, b *bot.Bot, update *models.Update) {

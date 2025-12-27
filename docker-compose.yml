@@ -1,0 +1,12 @@
+services:
+  bot:
+    build:
+      context: .
+      dockerfile: dockerfile
+    container_name: telegram-bot
+    env_file:
+      - .env
+    volumes:
+      - "./.env:/app/.env"
+    ports:
+      - "2000:2000"
